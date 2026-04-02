@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Berkeley Nanotech — Project Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --surface2: #f0eeea;
+    --border: #e2dfd8;
+    --border2: #ccc9c0;
+    --text: #1a1917;
+    --text2: #6b6860;
+    --text3: #9e9b94;
+    --blue: #1a5faa;
+    --blue-bg: #e8f0fa;
+    --green: #1a7a52;
+    --green-bg: #e4f5ec;
+    --amber: #925e0a;
+    --amber-bg: #fdf3e0;
+    --red: #a02828;
+    --red-bg: #fdeaea;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── Sidebar ── */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo .wordmark {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    color: var(--text);
+  }
+
+  .sidebar-logo .sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  .sidebar-section {
+    padding: 14px 12px 6px;
+  }
+
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 0 8px;
+    margin-bottom: 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 10px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 13.5px;
+    color: var(--text2);
+    transition: background 0.12s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+
+  .nav-item.active {
+    background: var(--surface2);
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .nav-item .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+
+  .nav-item .nav-count {
+    margin-left: auto;
+    font-size: 11px;
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 1px 7px;
+    color: var(--text3);
+  }
+
+  .nav-item.active .nav-count { background: var(--border); }
+
+  /* ── Main ── */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .topbar-left h1 { font-size: 16px; font-weight: 600; }
+  .topbar-left p { font-size: 12px; color: var(--text2); margin-top: 1px; }
+
+  .topbar-actions { display: flex; gap: 8px; }
+
+  .btn {
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border2);
+    background: transparent;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    transition: all 0.12s;
+  }
+
+  .btn:hover { background: var(--surface2); }
+
+  .btn-primary {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .btn-primary:hover { opacity: 0.85; background: var(--text); }
+
+  .content { padding: 24px 28px; flex: 1; }
+
+  /* ── Panel ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── Roadmap ── */
+  .roadmap-grid {
+    display: grid;
+    gap: 10px;
+  }
+
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: box-shadow 0.15s;
+  }
+
+  .step-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+
+  .step-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .step-body { flex: 1; min-width: 0; }
+  .step-name { font-weight: 500; font-size: 14px; margin-bottom: 3px; }
+  .step-desc { font-size: 12px; color: var(--text2); }
+
+  .step-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+
+  .progress-wrap { display: flex; align-items: center; gap: 7px; margin-top: 6px; }
+  .progress-bar { width: 90px; height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; }
+  .progress-pct { font-size: 11px; color: var(--text3); }
+
+  /* ── Status pills ── */
+  .pill {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .pill-active { background: var(--blue-bg); color: var(--blue); }
+  .pill-next { background: var(--surface2); color: var(--text2); }
+  .pill-done { background: var(--green-bg); color: var(--green); }
+  .pill-blocked { background: var(--red-bg); color: var(--red); }
+  .pill-inprogress { background: var(--blue-bg); color: var(--blue); }
+  .pill-todo { background: var(--surface2); color: var(--text2); }
+
+  /* ── Projects ── */
+  .projects-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+
+  .project-header {
+    padding: 13px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    user-select: none;
+    transition: background 0.1s;
+  }
+
+  .project-header:hover { background: var(--surface2); }
+  .project-card.collapsed .project-header { border-bottom: none; }
+
+  .proj-left { display: flex; align-items: center; gap: 10px; }
+  .proj-chevron { font-size: 11px; color: var(--text3); transition: transform 0.2s; }
+  .project-card.collapsed .proj-chevron { transform: rotate(-90deg); }
+  .proj-name { font-weight: 500; font-size: 14px; }
+
+  .proj-right { display: flex; align-items: center; gap: 10px; }
+  .proj-stat { font-size: 11px; color: var(--text3); }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .project-card.collapsed .table-wrap { display: none; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead th {
+    padding: 9px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #fafaf8; }
+
+  .cb {
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+    accent-color: var(--text);
+  }
+
+  .assignee-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+
+  .avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .av-a { background: #dceafb; color: #1a5faa; }
+  .av-b { background: #d4f0e4; color: #1a7a52; }
+  .av-c { background: #fde8d8; color: #8a3a12; }
+  .av-d { background: #ecddf5; color: #5b2e8a; }
+
+  .join-btn {
+    font-size: 10px;
+    border: 1px dashed var(--border2);
+    border-radius: var(--radius);
+    padding: 2px 7px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.12s;
+  }
+
+  .join-btn:hover { border-color: var(--text2); color: var(--text2); background: var(--surface2); }
+
+  .add-row td {
+    padding: 8px 14px;
+    background: var(--bg);
+  }
+
+  .add-row-btn {
+    font-size: 12px;
+    color: var(--text3);
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: color 0.12s;
+  }
+
+  .add-row-btn:hover { color: var(--text); }
+
+  .rename-btn {
+    font-size: 10px;
+    color: var(--text3);
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.12s;
+  }
+
+  .rename-btn:hover { background: var(--surface2); color: var(--text); }
+
+  .due-date { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.3);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    width: 360px;
+    max-width: 90vw;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+  }
+
+  .modal h3 { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-size: 11px; font-weight: 500; color: var(--text2); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 8px 11px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--surface);
+    transition: border-color 0.12s;
+  }
+
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--text2);
+  }
+
+  .field textarea { resize: vertical; min-height: 60px; }
+
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+
+  /* ── Inline editable ── */
+  [contenteditable]:focus {
+    outline: 2px solid var(--border2);
+    border-radius: 4px;
+    padding: 0 3px;
+  }
+
+  .strike { text-decoration: line-through; color: var(--text3); }
+
+  /* ── Empty state ── */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text3);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="wordmark">Berkeley Nanotech</div>
+      <div class="sub">Project Management</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Overview</div>
+      <button class="nav-item active" onclick="switchTab('roadmap', this)">
+        <span class="nav-icon">🗺</span> Roadmap
+        <span class="nav-count" id="cnt-roadmap">6</span>
+      </button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Pillars</div>
+      <button class="nav-item" onclick="switchTab('bio', this)">
+        <span class="nav-icon">🧬</span> Bio
+        <span class="nav-count" id="cnt-bio">2</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('ebeam', this)">
+        <span class="nav-icon">⚡</span> E-beam
+        <span class="nav-count" id="cnt-ebeam">2</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('energy', this)">
+        <span class="nav-icon">🔋</span> Energy
+        <span class="nav-count" id="cnt-energy">2</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('exo', this)">
+        <span class="nav-icon">🦾</span> Exoskeleton
+        <span class="nav-count" id="cnt-exo">1</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('volvo', this)">
+        <span class="nav-icon">🚗</span> Volvo
+        <span class="nav-count" id="cnt-volvo">1</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Roadmap</h1>
+        <p id="topbar-sub">Sequential research phases</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" id="btn-add-project" onclick="handleAddProject()" style="display:none">+ add project</button>
+        <button class="btn" id="btn-add-task" onclick="handleAddTask()" style="display:none">+ add task</button>
+        <button class="btn btn-primary" id="btn-add-step" onclick="addStep()">+ add step</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- Roadmap Panel -->
+      <div class="panel active" id="panel-roadmap">
+        <div class="roadmap-grid" id="roadmap-list"></div>
+      </div>
+
+      <!-- Pillar Panels -->
+      <div class="panel" id="panel-bio"></div>
+      <div class="panel" id="panel-ebeam"></div>
+      <div class="panel" id="panel-energy"></div>
+      <div class="panel" id="panel-exo"></div>
+      <div class="panel" id="panel-volvo"></div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<script>
+const PEOPLE = [
+  { initials: 'AK', cls: 'av-a', name: 'Ayesha K.' },
+  { initials: 'MR', cls: 'av-b', name: 'Marco R.' },
+  { initials: 'SL', cls: 'av-c', name: 'Sophia L.' },
+  { initials: 'BT', cls: 'av-d', name: 'Ben T.' }
+];
+
+let idCtr = 200;
+let activeTab = 'roadmap';
+
+const roadmap = [
+  { id: 'r1', name: 'Exoskeleton Phase 1', desc: 'Joint control, safety ops, macro programming', status: 'active', pct: 60 },
+  { id: 'r2', name: 'Field Emission Study', desc: 'CNT tip characterization & emission curves', status: 'active', pct: 35 },
+  { id: 'r3', name: 'Biosensor Integration', desc: 'MEMS packaging & signal conditioning', status: 'next', pct: 0 },
+  { id: 'r4', name: 'E-beam Lithography Scale-up', desc: '100nm feature resolution, yield improvement', status: 'next', pct: 0 },
+  { id: 'r5', name: 'Energy Harvesting Demo', desc: 'Thermal gradient prototype build', status: 'next', pct: 0 },
+  { id: 'r6', name: 'BNEST Program Cohort 2', desc: 'Business + science collaboration launch', status: 'done', pct: 100 }
+];
+
+const pillars = {
+  bio: {
+    label: 'Bio', projects: [
+      { id: 'bio1', name: 'Biosensor Platform', tasks: [
+        { id: 't1', done: false, task: 'Design MEMS substrate mask', owner: 0, status: 'in progress', desc: '4-layer mask set for PECVD process', assignees: [0, 1], due: '2026-05-10' },
+        { id: 't2', done: false, task: 'Characterize CNT density', owner: 1, status: 'to do', desc: 'SEM imaging at 50k× magnification', assignees: [1], due: '2026-05-20' },
+        { id: 't3', done: true, task: 'Order reagents', owner: 2, status: 'done', desc: 'Amine-PEG and glutaraldehyde', assignees: [2], due: '2026-04-15' }
+      ]},
+      { id: 'bio2', name: 'Board Variants', tasks: [
+        { id: 't4', done: false, task: 'Route Rev B PCB', owner: 0, status: 'in progress', desc: '4-layer stackup, controlled impedance', assignees: [0], due: '2026-04-30' },
+        { id: 't5', done: false, task: 'Firmware ADC driver', owner: 3, status: 'to do', desc: 'Teensy 4.1 DMA transfer', assignees: [3], due: '2026-05-05' }
+      ]}
+    ]
+  },
+  ebeam: {
+    label: 'E-beam', projects: [
+      { id: 'eb1', name: 'E-beam Lithography', tasks: [
+        { id: 't6', done: false, task: 'PMMA spin coat optimization', owner: 1, status: 'in progress', desc: 'Target 100nm resist, 2000rpm 60s', assignees: [1, 2], due: '2026-04-25' },
+        { id: 't7', done: false, task: 'Dose array exposure', owner: 0, status: 'to do', desc: '50–200 μC/cm² sweep', assignees: [0], due: '2026-05-01' }
+      ]},
+      { id: 'eb2', name: 'Pattern Optimization', tasks: [
+        { id: 't8', done: false, task: 'ML model for proximity correction', owner: 3, status: 'in progress', desc: 'Train on 500 SEM images', assignees: [3], due: '2026-05-15' }
+      ]}
+    ]
+  },
+  energy: {
+    label: 'Energy', projects: [
+      { id: 'en1', name: 'Energy Harvesting', tasks: [
+        { id: 't9', done: false, task: 'Thermoelectric module assembly', owner: 2, status: 'to do', desc: 'Bi2Te3 pellets, hot press 300°C', assignees: [2], due: '2026-06-01' },
+        { id: 't10', done: false, task: 'Thermal simulation (COMSOL)', owner: 1, status: 'in progress', desc: 'Gradient across 5mm gap', assignees: [1], due: '2026-05-10' }
+      ]},
+      { id: 'en2', name: 'Thermal Simulation', tasks: [
+        { id: 't11', done: false, task: 'Mesh refinement near contacts', owner: 0, status: 'to do', desc: 'Adaptive mesh <0.5mm elements', assignees: [], due: '2026-05-18' }
+      ]}
+    ]
+  },
+  exo: {
+    label: 'Exoskeleton', projects: [
+      { id: 'ex1', name: 'Exoskeleton Control', tasks: [
+        { id: 't12', done: false, task: 'Hip joint PID tuning', owner: 0, status: 'in progress', desc: 'Target <10ms response, no oscillation', assignees: [0, 3], due: '2026-04-20' },
+        { id: 't13', done: false, task: 'Safety cutoff firmware', owner: 3, status: 'in progress', desc: 'Torque limit + E-stop integration', assignees: [3], due: '2026-04-22' },
+        { id: 't14', done: false, task: 'Macro library v2', owner: 1, status: 'to do', desc: '12 predefined motion sequences', assignees: [1], due: '2026-05-30' }
+      ]}
+    ]
+  },
+  volvo: {
+    label: 'Volvo', projects: [
+      { id: 'vl1', name: 'Vehicle Sensors', tasks: [
+        { id: 't15', done: false, task: 'CAN bus interface spec', owner: 2, status: 'to do', desc: 'Map all relevant PIDs from OBD-II', assignees: [2], due: '2026-05-25' },
+        { id: 't16', done: false, task: 'Sensor calibration protocol', owner: 0, status: 'to do', desc: 'Temperature sweep -20 to 80°C', assignees: [], due: '2026-06-10' }
+      ]}
+    ]
+  }
+};
+
+function statusPillClass(s) {
+  return { 'active': 'pill-active', 'next': 'pill-next', 'done': 'pill-done', 'blocked': 'pill-blocked', 'in progress': 'pill-inprogress', 'to do': 'pill-todo' }[s] || 'pill-todo';
+}
+
+function progressColor(pct) {
+  if (pct === 100) return '#1a7a52';
+  if (pct >= 50) return '#1a5faa';
+  return '#925e0a';
+}
+
+function avatarEl(idx) {
+  const p = PEOPLE[idx];
+  return `<div class="avatar ${p.cls}" title="${p.name}">${p.initials}</div>`;
+}
+
+// ── Roadmap ──
+function renderRoadmap() {
+  const el = document.getElementById('roadmap-list');
+  el.innerHTML = roadmap.map((s, i) => {
+    const nc = s.status === 'active' ? '#dceafb' : s.status === 'done' ? '#d4f0e4' : '#f0eeea';
+    const tc = s.status === 'active' ? '#1a5faa' : s.status === 'done' ? '#1a7a52' : '#9e9b94';
+    return `<div class="step-card">
+      <div class="step-num" style="background:${nc};color:${tc}">${i + 1}</div>
+      <div class="step-body">
+        <div class="step-name" contenteditable="true" onblur="roadmap[${i}].name=this.innerText">${s.name}</div>
+        <div class="step-desc" contenteditable="true" onblur="roadmap[${i}].desc=this.innerText">${s.desc}</div>
+        ${s.pct > 0 && s.pct < 100 ? `<div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" style="width:${s.pct}%;background:${progressColor(s.pct)}"></div></div>
+          <span class="progress-pct">${s.pct}%</span>
+        </div>` : ''}
+      </div>
+      <div class="step-right">
+        <span class="pill ${statusPillClass(s.status)}">${s.status}</span>
+        <select style="font-size:11px;border:1px solid var(--border);border-radius:5px;padding:2px 4px;background:var(--surface);font-family:DM Sans,sans-serif;cursor:pointer" onchange="roadmap[${i}].status=this.value;renderRoadmap()">
+          <option ${s.status === 'active' ? 'selected' : ''}>active</option>
+          <option ${s.status === 'next' ? 'selected' : ''}>next</option>
+          <option ${s.status === 'done' ? 'selected' : ''}>done</option>
+        </select>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function addStep() {
+  roadmap.push({ id: 'r' + (idCtr++), name: 'New step', desc: 'Click to edit description', status: 'next', pct: 0 });
+  renderRoadmap();
+  updateCount('roadmap', roadmap.length);
+}
+
+// ── Pillar ──
+function renderPillar(pillarId) {
+  const data = pillars[pillarId];
+  const el = document.getElementById('panel-' + pillarId);
+  if (!data) { el.innerHTML = '<div class="empty">No data for this pillar.</div>'; return; }
+
+  el.innerHTML = `<div class="projects-toolbar">
+    <button class="btn" onclick="openAddProject('${pillarId}')">+ add project</button>
+  </div>` + data.projects.map(proj => renderProject(pillarId, proj)).join('');
+}
+
+function renderProject(pillarId, proj) {
+  const total = proj.tasks.length;
+  const done = proj.tasks.filter(t => t.done).length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const rows = proj.tasks.map(t => renderTaskRow(pillarId, proj.id, t)).join('');
+  return `<div class="project-card" id="proj-${proj.id}">
+    <div class="project-header" onclick="toggleProj('${proj.id}')">
+      <div class="proj-left">
+        <span class="proj-chevron">▼</span>
+        <span class="proj-name">${proj.name}</span>
+        <button class="rename-btn" onclick="event.stopPropagation();openRename('${pillarId}','${proj.id}')" title="rename">✎ rename</button>
+      </div>
+      <div class="proj-right">
+        <span class="proj-stat">${done}/${total} done</span>
+        <div class="progress-bar" style="width:70px"><div class="progress-fill" style="width:${pct}%;background:${progressColor(pct)}"></div></div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:32px"></th>
+          <th>Task</th>
+          <th>Owner</th>
+          <th>Status</th>
+          <th>Description</th>
+          <th>Assignees</th>
+          <th>Due Date</th>
+        </tr></thead>
+        <tbody id="tbody-${proj.id}">
+          ${rows}
+          <tr class="add-row"><td colspan="7"><button class="add-row-btn" onclick="openAddTask('${pillarId}','${proj.id}')">+ add task</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderTaskRow(pillarId, projId, t) {
+  const assignHTML = t.assignees.map(ai => avatarEl(ai)).join('')
+    + `<button class="join-btn" onclick="joinTask('${pillarId}','${projId}','${t.id}')">+ assign</button>`;
+  const sc = statusPillClass(t.status);
+  return `<tr id="trow-${t.id}">
+    <td><input type="checkbox" class="cb" ${t.done ? 'checked' : ''} onchange="toggleTask('${pillarId}','${projId}','${t.id}',this.checked)"></td>
+    <td><span contenteditable="true" class="${t.done ? 'strike' : ''}" onblur="editField('${pillarId}','${projId}','${t.id}','task',this.innerText)">${t.task}</span></td>
+    <td><div style="display:flex;align-items:center;gap:6px">${avatarEl(t.owner)}<span style="font-size:12px">${PEOPLE[t.owner].name}</span></div></td>
+    <td><span class="pill ${sc}">${t.status}</span></td>
+    <td><span contenteditable="true" style="font-size:12px;color:var(--text2)" onblur="editField('${pillarId}','${projId}','${t.id}','desc',this.innerText)">${t.desc}</span></td>
+    <td><div class="assignee-row">${assignHTML}</div></td>
+    <td><span class="due-date">${t.due}</span></td>
+  </tr>`;
+}
+
+function toggleProj(id) {
+  document.getElementById('proj-' + id).classList.toggle('collapsed');
+}
+
+function toggleTask(pillarId, projId, taskId, checked) {
+  const t = getTask(pillarId, projId, taskId);
+  if (t) { t.done = checked; if (checked) t.status = 'done'; }
+  renderPillar(pillarId);
+}
+
+function editField(pillarId, projId, taskId, field, val) {
+  const t = getTask(pillarId, projId, taskId);
+  if (t) t[field] = val;
+}
+
+function joinTask(pillarId, projId, taskId) {
+  const t = getTask(pillarId, projId, taskId);
+  if (!t) return;
+  const available = PEOPLE.map((_, i) => i).filter(i => !t.assignees.includes(i));
+  if (!available.length) { alert('All team members already assigned!'); return; }
+  const modal = document.getElementById('modal-body');
+  modal.innerHTML = `<h3>Assign to task</h3>
+    <div class="field"><label>Select person</label><select id="m-person">
+      ${available.map(i => `<option value="${i}">${PEOPLE[i].name}</option>`).join('')}
+    </select></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">cancel</button>
+      <button class="btn btn-primary" onclick="confirmJoin('${pillarId}','${projId}','${taskId}')">assign</button>
+    </div>`;
+  openModal();
+}
+
+function confirmJoin(pillarId, projId, taskId) {
+  const idx = parseInt(document.getElementById('m-person').value);
+  const t = getTask(pillarId, projId, taskId);
+  if (t) t.assignees.push(idx);
+  closeModal();
+  renderPillar(pillarId);
+}
+
+function getTask(pillarId, projId, taskId) {
+  const p = pillars[pillarId];
+  if (!p) return null;
+  const proj = p.projects.find(x => x.id === projId);
+  if (!proj) return null;
+  return proj.tasks.find(t => t.id === taskId);
+}
+
+// ── Add project ──
+function openAddProject(pillarId) {
+  document.getElementById('modal-body').innerHTML = `<h3>Add project</h3>
+    <div class="field"><label>Project name</label><input id="m-pname" placeholder="e.g. CNT Synthesis"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">cancel</button>
+      <button class="btn btn-primary" onclick="confirmAddProject('${pillarId}')">add</button>
+    </div>`;
+  openModal();
+}
+
+function confirmAddProject(pillarId) {
+  const name = document.getElementById('m-pname').value.trim();
+  if (!name) return;
+  pillars[pillarId].projects.push({ id: 'proj' + (idCtr++), name, tasks: [] });
+  closeModal();
+  renderPillar(pillarId);
+  updateCount(pillarId, pillars[pillarId].projects.length);
+}
+
+// ── Rename project ──
+function openRename(pillarId, projId) {
+  const proj = pillars[pillarId].projects.find(p => p.id === projId);
+  if (!proj) return;
+  document.getElementById('modal-body').innerHTML = `<h3>Rename project</h3>
+    <div class="field"><label>New name</label><input id="m-rname" value="${proj.name}"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">cancel</button>
+      <button class="btn btn-primary" onclick="confirmRename('${pillarId}','${projId}')">save</button>
+    </div>`;
+  openModal();
+}
+
+function confirmRename(pillarId, projId) {
+  const val = document.getElementById('m-rname').value.trim();
+  if (!val) return;
+  const proj = pillars[pillarId].projects.find(p => p.id === projId);
+  if (proj) proj.name = val;
+  closeModal();
+  renderPillar(pillarId);
+}
+
+// ── Add task ──
+function openAddTask(pillarId, projId) {
+  const ownerOpts = PEOPLE.map((p, i) => `<option value="${i}">${p.name}</option>`).join('');
+  document.getElementById('modal-body').innerHTML = `<h3>Add task</h3>
+    <div class="field"><label>Task</label><input id="m-task" placeholder="What needs to be done?"></div>
+    <div class="field"><label>Owner</label><select id="m-owner">${ownerOpts}</select></div>
+    <div class="field"><label>Status</label><select id="m-status">
+      <option>to do</option><option>in progress</option><option>done</option><option>blocked</option>
+    </select></div>
+    <div class="field"><label>Description</label><textarea id="m-desc" placeholder="Additional context..."></textarea></div>
+    <div class="field"><label>Due date</label><input id="m-due" type="date" value="2026-05-01"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">cancel</button>
+      <button class="btn btn-primary" onclick="confirmAddTask('${pillarId}','${projId}')">add task</button>
+    </div>`;
+  openModal();
+}
+
+function confirmAddTask(pillarId, projId) {
+  const task = document.getElementById('m-task').value.trim();
+  if (!task) return;
+  const owner = parseInt(document.getElementById('m-owner').value);
+  const status = document.getElementById('m-status').value;
+  const desc = document.getElementById('m-desc').value;
+  const due = document.getElementById('m-due').value;
+  const proj = pillars[pillarId].projects.find(p => p.id === projId);
+  if (proj) proj.tasks.push({ id: 't' + (idCtr++), done: false, task, owner, status, desc, assignees: [owner], due });
+  closeModal();
+  renderPillar(pillarId);
+}
+
+// ── Tab switching ──
+function switchTab(tabId, btn) {
+  activeTab = tabId;
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + tabId).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  const titles = {
+    roadmap: ['Roadmap', 'Sequential research phases'],
+    bio: ['Bio', 'Biosensor & electronics projects'],
+    ebeam: ['E-beam', 'Lithography & pattern optimization'],
+    energy: ['Energy', 'Harvesting & thermal simulation'],
+    exo: ['Exoskeleton', 'Control, firmware & mechanics'],
+    volvo: ['Volvo', 'Vehicle sensor integration']
+  };
+
+  document.getElementById('topbar-title').textContent = titles[tabId][0];
+  document.getElementById('topbar-sub').textContent = titles[tabId][1];
+
+  if (tabId === 'roadmap') {
+    document.getElementById('btn-add-step').style.display = '';
+    document.getElementById('btn-add-project').style.display = 'none';
+    document.getElementById('btn-add-task').style.display = 'none';
+  } else {
+    document.getElementById('btn-add-step').style.display = 'none';
+    document.getElementById('btn-add-project').style.display = '';
+    document.getElementById('btn-add-task').style.display = '';
+    renderPillar(tabId);
+  }
+}
+
+function handleAddProject() { openAddProject(activeTab); }
+
+function handleAddTask() {
+  const projects = pillars[activeTab].projects;
+  if (!projects.length) { alert('Add a project first!'); return; }
+  if (projects.length === 1) { openAddTask(activeTab, projects[0].id); return; }
+  const projOpts = projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  const ownerOpts = PEOPLE.map((p, i) => `<option value="${i}">${p.name}</option>`).join('');
+  document.getElementById('modal-body').innerHTML = `<h3>Add task</h3>
+    <div class="field"><label>Project</label><select id="m-proj">${projOpts}</select></div>
+    <div class="field"><label>Task</label><input id="m-task" placeholder="What needs to be done?"></div>
+    <div class="field"><label>Owner</label><select id="m-owner">${ownerOpts}</select></div>
+    <div class="field"><label>Status</label><select id="m-status">
+      <option>to do</option><option>in progress</option><option>done</option><option>blocked</option>
+    </select></div>
+    <div class="field"><label>Description</label><textarea id="m-desc" placeholder="Additional context..."></textarea></div>
+    <div class="field"><label>Due date</label><input id="m-due" type="date" value="2026-05-01"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">cancel</button>
+      <button class="btn btn-primary" onclick="confirmAddTask('${activeTab}',document.getElementById('m-proj').value)">add task</button>
+    </div>`;
+  openModal();
+}
+
+function updateCount(pillarId, n) {
+  const el = document.getElementById('cnt-' + pillarId);
+  if (el) el.textContent = n;
+}
+
+function openModal() { document.getElementById('modal-overlay').classList.add('open'); }
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+// Init
+renderRoadmap();
+</script>
+</body>
+</html>
